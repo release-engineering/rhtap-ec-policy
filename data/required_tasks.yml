@@ -2,11 +2,21 @@
 # https://conforma.dev/docs/policy/packages/release_tasks.html
 pipeline-required-tasks:
   fbc:
+    - effective_on: "2026-10-01T00:00:00Z"
+      tasks:
+        - [buildah, buildah-10gb, buildah-6gb, buildah-8gb, buildah-remote, buildah-oci-ta, buildah-remote-oci-ta]
+        - deprecated-image-check
+        - [fbc-fips-check, fbc-fips-check-oci-ta, fbc-fips-check-matrix-based-oci-ta]
+        - fbc-inject-lifecycle-oci-ta
+        - [fbc-related-image-check, validate-fbc]
+        - fbc-target-index-pruning-check
+        - [git-clone, git-clone-oci-ta]
+        - init
     - effective_on: "2025-05-01T00:00:00Z"
       tasks:
         - [buildah, buildah-10gb, buildah-6gb, buildah-8gb, buildah-remote, buildah-oci-ta, buildah-remote-oci-ta]
         - deprecated-image-check
-        - [fbc-fips-check, fbc-fips-check-oci-ta]
+        - [fbc-fips-check, fbc-fips-check-oci-ta, fbc-fips-check-matrix-based-oci-ta]
         - [fbc-related-image-check, validate-fbc]
         - fbc-target-index-pruning-check
         - [git-clone, git-clone-oci-ta]
@@ -15,7 +25,7 @@ pipeline-required-tasks:
     - effective_on: "2025-04-01T00:00:00Z"
       tasks:
         - [buildah, buildah-remote, buildah-oci-ta, buildah-remote-oci-ta]
-        - clair-scan
+        - [clair-scan, roxctl-scan]
         - clamav-scan
         - deprecated-image-check
         - [git-clone, git-clone-oci-ta]
@@ -30,7 +40,7 @@ pipeline-required-tasks:
     - effective_on: "2025-04-01T00:00:00Z"
       tasks:
         - [buildah, buildah-remote, buildah-oci-ta, buildah-remote-oci-ta]
-        - clair-scan
+        - [clair-scan, roxctl-scan]
         - clamav-scan
         - deprecated-image-check
         - [git-clone, git-clone-oci-ta]
@@ -44,7 +54,7 @@ pipeline-required-tasks:
   nodejs:
     - effective_on: "2025-04-01T00:00:00Z"
       tasks:
-        - clair-scan
+        - [clair-scan, roxctl-scan]
         - clamav-scan
         - deprecated-image-check
         - [git-clone, git-clone-oci-ta]
@@ -80,12 +90,48 @@ pipeline-required-tasks:
         - git-clone-oci-ta
         - modelcar-oci-ta
         - sast-snyk-check-oci-ta
+  helm:
+    - effective_on: "2025-12-01T00:00:00Z"
+      tasks:
+        - init
+        - git-clone-oci-ta
+        - prefetch-dependencies-oci-ta
+        - build-helm-chart-oci-ta
+        - source-build-oci-ta
+        - sast-shell-check-oci-ta
+        - sast-unicode-check-oci-ta
+  oci-verify-import:
+    - effective_on: "2026-06-22T00:00:00Z"
+      tasks:
+        - oci-verify-import
+        - clamav-scan
+        - [sast-shell-check, sast-shell-check-oci-ta]
+        - [sast-unicode-check, sast-unicode-check-oci-ta]
+  python-fromager-build:
+    - effective_on: "2026-08-18T00:00:00Z"
+      tasks:
+        - git-clone-oci-ta
+        - source-to-sdist
+        - python-fromager-build-wheels
+        - clamav-scan
+  python-sdist-ingest:
+    - effective_on: "2026-09-08T00:00:00Z"
+      tasks:
+        - fetch-source
+        - fromager-build-sdist
+        - clamav-scan
+  python-git-ingest:
+    - effective_on: "2026-11-24T00:00:00Z"
+      tasks:
+        - fetch-git-source
+        - package-git-source-image
+        - clamav-scan
 
 # https://conforma.dev/docs/policy/packages/release_tasks.html
 required-tasks:
   - effective_on: "2025-04-01T00:00:00Z"
     tasks:
-      - clair-scan
+      - [clair-scan, roxctl-scan]
       - clamav-scan
       - [git-clone, git-clone-oci-ta]
       - init

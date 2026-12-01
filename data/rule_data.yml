@@ -5,24 +5,49 @@ rule_data:
   allowed_registry_prefixes:
   - registry.access.redhat.com/
   - registry.redhat.io/
+  - quay.io/konflux-ci/task-runner
   - quay.io/konflux-ci/yq
   - quay.io/konflux-ci/bazel5-ubi8
   - quay.io/konflux-ci/bazel6-ubi9
   - quay.io/konflux-ci/bazel7-ubi9
+  - quay.io/konflux-ci/bazel8-ubi9
   - quay.io/konflux-ci/operator-sdk-builder
   - quay.io/konflux-ci/yarn3-nodejs20-ubi9-minimal
   - quay.io/konflux-ci/yarn4-nodejs22-ubi9-minimal
-  - quay.io/konflux-ci/git-clone
   - brew.registry.redhat.io/rh-osbs/openshift-golang-builder
   - brew.registry.redhat.io/rh-osbs/openshift-ose-operator-registry-rhel9
   - brew.registry.redhat.io/rh-osbs/rhacm2-nodejs-parent
+
+  # Named signing identities for signature-based base image verification.
+  # The rh-release identity is used by the base_image_registries policy package
+  # to verify release signatures on Red Hat base images. This is the preferred
+  # verification method; allowed_registry_prefixes above is deprecated.
+  # Key source: https://access.redhat.com/security/team/key (SIGSTORE-redhat-release3)
+  # Download: https://security.access.redhat.com/data/63405576.txt
+  signing_identities:
+    rh-release:
+      public_key: |
+        -----BEGIN PUBLIC KEY-----
+        MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA0ASyuH2TLWvBUqPHZ4Ip
+        75g7EncBkgQHdJnjzxAW5KQTMh/siBoB/BoSrtiPMwnChbTCnQOIQeZuDiFnhuJ7
+        M/D3b7JoX0m123NcCSn67mAdjBa6Bg6kukZgCP4ZUZeESajWX/EjylFcRFOXW57p
+        RDCEN42J/jYlVqt+g9+Grker8Sz86H3l0tbqOdjbz/VxHYhwF0ctUMHsyVRDq2QP
+        tqzNXlmlMhS/PoFr6R4u/7HCn/K+LegcO2fAFOb40KvKSKKVD6lewUZErhop1CgJ
+        XjDtGmmO9dGMF71mf6HEfaKSdy+EE6iSF2A2Vv9QhBawMiq2kOzEiLg4nAdJT8wg
+        ZrMAmPCqGIsXNGZ4/Q+YTwwlce3glqb5L9tfNozEdSR9N85DESfQLQEdY3CalwKM
+        BT1OEhEX1wHRCU4drMOej6BNW0VtscGtHmCrs74jPezhwNT8ypkyS+T0zT4Tsy6f
+        VXkJ8YSHyenSzMB2Op2bvsE3grY+s74WhG9UIA6DBxcTie15NSzKwfzaoNWODcLF
+        p7BY8aaHE2MqFxYFX+IbjpkQRfaeQQsouDFdCkXEFVfPpbD2dk6FleaMTPuyxtIT
+        gjVEtGQK2qGCFGiQHFd4hfV+eCA63Jro1z0zoBM5BbIIQ3+eVFwt3AlZp5UVwr6d
+        secqki/yrmv3Y0dqZ9VOn3UCAwEAAQ==
+        -----END PUBLIC KEY-----
+      ignore_rekor: true
 
   allowed_olm_image_registry_prefixes:
   - registry.access.redhat.com/
   - registry.redhat.io/
 
   allowed_step_image_registry_prefixes:
-  - quay.io/redhat-appstudio/
   - quay.io/konflux-ci/
   - registry.access.redhat.com/
   - registry.redhat.io/
@@ -30,6 +55,7 @@ rule_data:
   # Documentation link: https://github.com/redhat-openshift-ecosystem/openshift-preflight/blob/main/docs/RECIPES.md
   - quay.io/opdev/preflight
   - quay.io/redhat-services-prod/sast/coverity
+  - quay.io/redhat-services-prod/mos-lpsre-tenant/package-operator-internal
 
   # Number of days before a version of the Task expires that warnings are reported
   # See https://conforma.dev/docs/policy/packages/release_trusted_task.html#trusted_task__current
@@ -37,7 +63,7 @@ rule_data:
 
   allowed_java_component_sources:
   - none
-  
+
   pipeline_run_params:
   - git-repo
   - git-revision
@@ -107,6 +133,7 @@ rule_data:
     description: Name of the vendor.
     values:
     - 'Red Hat, Inc.'
+    - 'Red Hat, LLC'
   - name: version
     description: Version of the image.
   - name: org.opencontainers.image.created
@@ -226,38 +253,103 @@ rule_data:
       value: "true"
     - name: hermeto:pip:package:binary
       value: "true"
+      except_when:
+      - purl_qualifier: repository_url
+        patterns:
+        - "^https://packages\\.redhat\\.com/trusted-libraries/python/.*"
+      - purl_qualifier: repository_url
+        patterns:
+        - "^https://packages\\.redhat\\.com/lightwell/.*"
 
   # No releases on Fridays and weekends
   # https://conforma.dev/docs/policy/packages/release_schedule.html#schedule__weekday_restriction
-  disallowed_weekdays:
+  disallowed_weekdays: 
   - friday
   - saturday
   - sunday
 
-  # No releases during year-end shutdown
+  # No releases on holidays and other shutdown dates.
   # https://conforma.dev/docs/policy/packages/release_schedule.html#schedule__date_restriction
+  # The page at https://redhat.atlassian.net/wiki/spaces/SP/pages/333966610/Pipeline+Temperature
+  # is used as a source.
+  #
+  # It would be better if the we could conveniently specify ranges, and wildcard years.
+  # See https://redhat.atlassian.net/browse/EC-2075 which aims to make that possible.
   disallowed_dates:
-  # EOY 2024
-  - 2024-12-24
-  - 2024-12-25
-  - 2024-12-26
-  - 2024-12-27
-  - 2024-12-28
-  - 2024-12-29
-  - 2024-12-30
-  - 2024-12-31
-  - 2025-01-01
-  # EOY 2025
-  - 2025-12-23
-  - 2025-12-24
-  - 2025-12-25
-  - 2025-12-26
-  - 2025-12-27
-  - 2025-12-28
-  - 2025-12-29
-  - 2025-12-30
-  - 2025-12-31
-  - 2026-01-01
+  # Holiday Shutdown 2028
+  - 2028-12-19
+  - 2028-12-20
+  - 2028-12-21
+  - 2028-12-22
+  - 2028-12-23
+  - 2028-12-24
+  - 2028-12-25
+  - 2028-12-26
+  - 2028-12-27
+  - 2028-12-28
+  - 2028-12-29
+  - 2028-12-30
+  - 2028-12-31
+  - 2029-01-01
+
+  # Holiday Shutdown 2027
+  - 2027-12-19
+  - 2027-12-20
+  - 2027-12-21
+  - 2027-12-22
+  - 2027-12-23
+  - 2027-12-24
+  - 2027-12-25
+  - 2027-12-26
+  - 2027-12-27
+  - 2027-12-28
+  - 2027-12-29
+  - 2027-12-30
+  - 2027-12-31
+  - 2028-01-01
+
+  # Holiday Shutdown 2026
+  # (Should also include 2026-12-18 from EOD but we can't specify that currently)
+  - 2026-12-19
+  - 2026-12-20
+  - 2026-12-21
+  - 2026-12-22
+  - 2026-12-23
+  - 2026-12-24
+  - 2026-12-25
+  - 2026-12-26
+  - 2026-12-27
+  - 2026-12-28
+  - 2026-12-29
+  - 2026-12-30
+  - 2026-12-31
+  - 2027-01-01
+
+  # Thanksgiving 2026
+  # (Should also include 2026-11-24 from EOD but we can't specify that currently)
+  - 2026-11-25
+  - 2026-11-26
+  - 2026-11-27
+  - 2026-11-28
+  - 2026-11-29
+
+  # Labor Day 2026
+  - 2026-09-07
+
+  # Red Hat Recharge 2026
+  - 2026-08-27
+  - 2026-08-28
+  - 2026-08-29
+  - 2026-08-30
+
+  # Independence Day 2026
+  - 2026-07-02
+  - 2026-07-03
+  - 2026-07-04
+
+  # Juneteenth 2026
+  - 2026-06-18
+  - 2026-06-19
 
 # Usage: https://conforma.dev/docs/policy/packages/release_olm.html#olm__required_olm_features_annotations_provided
   required_olm_features_annotations:
@@ -270,7 +362,7 @@ rule_data:
   - features.operators.openshift.io/token-auth-gcp
 
   disallowed_platform_patterns:
-  - .*root.*
+  - ^[^/]*root/
 
   # List of keys: https://access.redhat.com/security/team/key
   allowed_rpm_signature_keys:

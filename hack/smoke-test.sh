@@ -43,7 +43,14 @@ fi
 IMAGEJSON=$(jq -nc --argjson component "$COMPONENT" '{components: [$component]}')
 
 # And verify it.
-if ec validate --quiet image --images "${IMAGEJSON}" --ignore-rekor --policy "${POLICY}"; then
+#------------------------------------------------------------------------------
+# About --skip-image-sig-check: This is a temporary workaround for the problem
+# where the golden-container-image has no image signature after it's pushed.
+# Interestingly its attestion does have a signature. The flag should be removed
+# once https://redhat.atlassian.net/browse/EC-2501 is resolved. See also
+# https://redhat-internal.slack.com/archives/C031J4KBFME/p1796141961183239
+#------------------------------------------------------------------------------
+if ec validate --skip-image-sig-check --quiet image --images "${IMAGEJSON}" --ignore-rekor --policy "${POLICY}"; then
 	echo "✅ All good. ${IMAGE} validated successfully"
 	exit 0
 else

@@ -176,11 +176,12 @@ rule_data:
 
   # https://conforma.dev/docs/policy/packages/release_test.html
   informative_tests:
+  - coverity-availability-check
+  - coverity-availability-check-oci-ta
   - ecosystem-cert-preflight-checks
   - fips-operator-bundle-check
   - fips-operator-bundle-check-oci-ta
-  - coverity-availability-check
-  - coverity-availability-check-oci-ta
+  - fixed-rhsa-check
   - sast-coverity-check
   - sast-coverity-check-oci-ta
   - sast-shell-check

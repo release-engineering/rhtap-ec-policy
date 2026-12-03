@@ -6,9 +6,6 @@
 # properly understood by clair and third-party scanners.
 
 extras:
-- rhceph-8-tools-for-rhel-9-aarch64-rpms
-- rhceph-8-tools-for-rhel-9-aarch64-source-rpms
-- rhceph-8-tools-for-rhel-9-aarch64-debug-rpms
 - ansible-automation-platform-2.7-for-rhel-10-aarch64-debug-rpms
 - ansible-automation-platform-2.7-for-rhel-10-aarch64-rpms
 - ansible-automation-platform-2.7-for-rhel-10-aarch64-source-rpms

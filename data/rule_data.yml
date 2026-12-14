@@ -248,10 +248,6 @@ rule_data:
   # No binary python/ruby deps
   # https://conforma.dev/docs/policy/packages/release_sbom_cyclonedx.html#sbom_cyclonedx__disallowed_package_attributes
   disallowed_attributes:
-    - name: cachi2:bundler:package:binary
-      value: "true"
-    - name: cachi2:pip:package:binary
-      value: "true"
     - name: hermeto:bundler:package:binary
       value: "true"
     - name: hermeto:pip:package:binary

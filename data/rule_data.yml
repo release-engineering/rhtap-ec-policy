@@ -252,6 +252,8 @@ rule_data:
       value: "true"
     - name: hermeto:pip:package:binary
       value: "true"
+    - name: hermeto:uv:package:binary
+      value: "true"
       except_when:
       - purl_qualifier: repository_url
         patterns:

@@ -252,6 +252,13 @@ rule_data:
       value: "true"
     - name: hermeto:pip:package:binary
       value: "true"
+      except_when:
+      - purl_qualifier: repository_url
+        patterns:
+        - "^https://packages\\.redhat\\.com/trusted-libraries/python/.*"
+      - purl_qualifier: repository_url
+        patterns:
+        - "^https://packages\\.redhat\\.com/lightwell/.*"
     - name: hermeto:uv:package:binary
       value: "true"
       except_when:

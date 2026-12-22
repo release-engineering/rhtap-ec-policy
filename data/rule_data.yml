@@ -318,8 +318,6 @@ rule_data:
 
   # Holiday Shutdown 2026
   # (Should also include 2026-12-22 from EOD but we can't specify that currently)
-  - 2026-12-23
-  - 2026-12-24
   - 2026-12-25
   - 2026-12-26
   - 2026-12-27
